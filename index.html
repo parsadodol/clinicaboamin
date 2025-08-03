@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پزشک عمومی | رزرو نوبت اینترنتی</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            overflow-x: hidden;
+            background-color: #f8f9fa;
+        }
+        
+        .perspective-wrapper {
+            perspective: 1000px;
+        }
+        
+        .card-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease, box-shadow 0.3s ease;
+            transform: rotateY(0deg);
+        }
+        
+        .card-3d:hover {
+            transform: rotateY(15deg);
+            box-shadow: 0 20px 30px rgba(0,0,0,0.15);
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, #6B73FF 0%, #000DFF 100%);
+        }
+        
+        .nav-item::after {
+            content: '';
+            display: block;
+            width: 0;
+            height: 2px;
+            background: #3B82F6;
+            transition: width .3s;
+        }
+        
+        .nav-item:hover::after {
+            width: 100%;
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .time-slot {
+            transition: all 0.3s ease;
+        }
+        
+        .time-slot:hover {
+            transform: scale(1.05);
+            background-color: #3B82F6;
+            color: white;
+        }
+        
+        .shape-blob {
+            background: #2563EB;
+            height: 200px;
+            width: 200px;
+            border-radius: 30% 50% 20% 40%;
+            position: absolute;
+            opacity: 0.1;
+            filter: blur(20px);
+        }
+        
+        .shape-blob-1 {
+            left: 10%;
+            top: 30%;
+            transform: rotate(180deg);
+            animation: transform 18s ease-in-out infinite both, movement_one 12s ease-in-out infinite both;
+        }
+        
+        .shape-blob-2 {
+            left: 70%;
+            top: 60%;
+            transform: rotate(135deg);
+            animation: transform 8s ease-in-out infinite both, movement_two 20s ease-in-out infinite both;
+        }
+        
+        @keyframes transform {
+            0%, 100% { border-radius: 33% 67% 70% 30% / 30% 30% 70% 70%; }
+            20% { border-radius: 37% 63% 51% 49% / 37% 65% 35% 63%; }
+            40% { border-radius: 36% 64% 64% 36% / 64% 48% 52% 36%; }
+            60% { border-radius: 37% 63% 51% 49% / 30% 30% 70% 70%; }
+            80% { border-radius: 40% 60% 42% 58% / 41% 51% 49% 59%; }
+        }
+        
+        @keyframes movement_one {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(30px) rotate(10deg); }
+        }
+        
+        @keyframes movement_two {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            40% { transform: translate(50px, -50px) rotate(30deg); }
+            75% { transform: translate(20px, 20px) rotate(135deg); }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+    <!-- Header -->
+    <header class="bg-white shadow-md py-4 sticky top-0 z-50">
+        <div class="container mx-auto px-4 flex justify-between items-center">
+            <div class="flex items-center">
+                <div class="w-12 h-12 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold text-xl perspective-wrapper">
+                    <div class="card-3d">دکتر</div>
+                </div>
+                <h1 class="mr-3 text-xl font-bold text-blue-600">مطب تخصصی پزشک عمومی</h1>
+            </div>
+            
+            <nav class="hidden md:flex space-x-2 space-x-reverse">
+                <a href="#" class="nav-item px-3 py-2 font-medium">خانه</a>
+                <a href="#services" class="nav-item px-3 py-2 font-medium">خدمات</a>
+                <a href="#appointment" class="nav-item px-3 py-2 font-medium">رزرو نوبت</a>
+                <a href="#about" class="nav-item px-3 py-2 font-medium">درباره دکتر</a>
+                <a href="#contact" class="nav-item px-3 py-2 font-medium">تماس با ما</a>
+            </nav>
+            
+            <button class="md:hidden flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+        </div>
+    </header>
+    
+    <!-- Hero Section -->
+    <section class="hero-section text-white py-20 relative overflow-hidden">
+        <div class="shape-blob shape-blob-1"></div>
+        <div class="shape-blob shape-blob-2"></div>
+        
+        <div class="container mx-auto px-4 flex flex-col md:flex-row items-center">
+            <div class="md:w-1/2 mb-10 md:mb-0 text-center md:text-right">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4 leading-tight">مطب دکتر محمد حسنی</h1>
+                <p class="text-xl mb-6 opacity-90">پزشک عمومی با بیش از 15 سال سابقه درخشان در خدمت رسانی به بیماران</p>
+                <div class="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-3 space-x-reverse justify-center md:justify-start">
+                    <a href="#appointment" class="bg-white text-blue-600 hover:bg-gray-100 px-6 py-3 rounded-lg font-medium transition duration-300 transform hover:-translate-y-1">رزرو نوبت آنلاین</a>
+                    <a href="#contact" class="bg-transparent border-2 border-white hover:bg-white hover:text-blue-600 px-6 py-3 rounded-lg font-medium transition duration-300">اطلاعات تماس</a>
+                </div>
+            </div>
+            
+            <div class="md:w-1/2 flex justify-center perspective-wrapper">
+                <div class="card-3d floating">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e94adff3-2bf0-45fe-a938-690526f55a5e.png" alt="تصویر پزشک در حال معاینه بیمار با لباس سفید پزشکی در مطب شیک و مدرن با دیوارهای آبی و تجهیزات پزشکی پیشرفته" class="rounded-lg shadow-2xl max-w-full h-auto">
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Services -->
+    <section id="services" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold mb-4">خدمات پزشکی ما</h2>
+                <p class="max-w-2xl mx-auto text-gray-600">ارائه بهترین خدمات درمانی و پزشکی با استفاده از تجهیزات مدرن و کادر مجرب</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Service 1 -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-md hover:shadow-lg transition duration-300 perspective-wrapper">
+                    <div class="card-3d">
+                        <div class="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/fab2c68e-c276-4f9b-a0b8-6af51a043a91.png" alt="آیکون معاینه عمومی با نماد قلب و گوشی پزشکی" class="w-8 h-8">
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">معاینه عمومی</h3>
+                        <p class="text-gray-600">تشخیص و درمان بیماری‌های عمومی با دقت و مهارت بالا توسط پزشک متخصص</p>
+                    </div>
+                </div>
+                
+                <!-- Service 2 -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-md hover:shadow-lg transition duration-300 perspective-wrapper">
+                    <div class="card-3d">
+                        <div class="w-16 h-16 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/2a8b03a6-f1d5-4500-8136-9d5c96c087cd.png" alt="آیکون آزمایش خون با نماد لوله آزمایش و قطره خون" class="w-8 h-8">
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">آزمایشات تشخیصی</h3>
+                        <p class="text-gray-600">انجام انواع آزمایشات خون و تشخیصی با استفاده از مدرن‌ترین تجهیزات</p>
+                    </div>
+                </div>
+                
+                <!-- Service 3 -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-md hover:shadow-lg transition duration-300 perspective-wrapper">
+                    <div class="card-3d">
+                        <div class="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/d95a86b2-75da-4ff7-935d-be3189a0d32a.png" alt="آیکون واکسیناسیون با نماد سرنگ و ویال واکسن" class="w-8 h-8">
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">واکسیناسیون</h3>
+                        <p class="text-gray-600">تزریق کلیه واکسن‌های مورد نیاز کودکان و بزرگسالان در محیطی استریل</p>
+                    </div>
+                </div>
+                
+                <!-- Service 4 -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-md hover:shadow-lg transition duration-300 perspective-wrapper">
+                    <div class="card-3d">
+                        <div class="w-16 h-16 bg-yellow-100 rounded-lg flex items-center justify-center mb-4">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/a84b9f35-f089-4e4a-badf-793539b43388.png" alt="آیکون مشاوره پزشکی با نماد چت و تلفن همراه" class="w-8 h-8">
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">مشاوره پزشکی</h3>
+                        <p class="text-gray-600">مشاوره تخصصی پزشکی برای تشخیص اولیه و راهنمایی درمانی با حفظ حریم خصوصی بیمار</p>
+                    </div>
+                </div>
+                
+                <!-- Service 5 -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-md hover:shadow-lg transition duration-300 perspective-wrapper">
+                    <div class="card-3d">
+                        <div class="w-16 h-16 bg-red-100 rounded-lg flex items-center justify-center mb-4">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/2922f750-f7b8-4f30-b712-3d9482bc68c6.png" alt="آیکون درمان زخم با نماد پانسمان و دستکش پزشکی" class="w-8 h-8">
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">درمان زخم و پانسمان</h3>
+                        <p class="text-gray-600">پانسمان تخصصی زخم‌ها و سوختگی‌ها تحت شرایط کاملاً استریل و بهداشتی</p>
+                    </div>
+                </div>
+                
+                <!-- Service 6 -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-md hover:shadow-lg transition duration-300 perspective-wrapper">
+                    <div class="card-3d">
+                        <div class="w-16 h-16 bg-indigo-100 rounded-lg flex items-center justify-center mb-4">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e811b5ed-23a7-43a4-89a6-2f2d97202109.png" alt="آیکون سلامت خانواده با نماد خانواده و قلب" class="w-8 h-8">
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">پزشک خانواده</h3>
+                        <p class="text-gray-600">مراقبت‌های جامع سلامت برای تمام اعضای خانواده از نوزاد تا سالمند</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Appointment Section -->
+    <section id="appointment" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold mb-4">رزرو نوبت اینترنتی</h2>
+                <p class="max-w-2xl mx-auto text-gray-600">به راحتی و در کمتر از 2 دقیقه نوبت خود را رزرو کنید</p>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-xl overflow-hidden max-w-4xl mx-auto perspective-wrapper">
+                <div class="card-3d">
+                    <div class="md:flex">
+                        <div class="md:w-1/2 bg-blue-600 text-white p-8 flex flex-col justify-center">
+                            <h3 class="text-2xl font-bold mb-4">ساعات کاری مطب</h3>
+                            <ul class="space-y-3 mb-6">
+                                <li class="flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span>شنبه تا چهارشنبه: 16:00 - 20:00</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span>پنجشنبه‌ها: 10:00 - 14:00</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span>جمعه‌ها: تعطیل</span>
+                                </li>
+                            </ul>
+                            
+                            <div class="mt-auto">
+                                <h4 class="font-bold mb-2">تلفن مطب:</h4>
+                                <p class="text-lg">021-12345678</p>
+                            </div>
+                        </div>
+                        
+                        <div class="md:w-1/2 p-8">
+                            <form id="bookingForm">
+                                <div class="mb-4">
+                                    <label for="name" class="block text-gray-700 mb-2">نام و نام خانوادگی</label>
+                                    <input type="text" id="name" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label for="phone" class="block text-gray-700 mb-2">شماره تماس</label>
+                                    <input type="tel" id="phone" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label for="date" class="block text-gray-700 mb-2">تاریخ مراجعه</label>
+                                    <input type="text" id="date" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 flatpickr" placeholder="انتخاب تاریخ" readonly required>
+                                </div>
+                                
+                                <div class="mb-6">
+                                    <label class="block text-gray-700 mb-2">ساعت مراجعه</label>
+                                    <div class="grid grid-cols-3 gap-2 mt-2" id="timeSlots">
+                                        <button type="button" class="time-slot py-2 px-3 bg-gray-100 rounded hover:bg-blue-500 hover:text-white">16:00</button>
+                                        <button type="button" class="time-slot py-2 px-3 bg-gray-100 rounded hover:bg-blue-500 hover:text-white">16:30</button>
+                                        <button type="button" class="time-slot py-2 px-3 bg-gray-100 rounded hover:bg-blue-500 hover:text-white">17:00</button>
+                                        <button type="button" class="time-slot py-2 px-3 bg-gray-100 rounded hover:bg-blue-500 hover:text-white">17:30</button>
+                                        <button type="button" class="time-slot py-2 px-3 bg-gray-100 rounded hover:bg-blue-500 hover:text-white">18:00</button>
+                                        <button type="button" class="time-slot py-2 px-3 bg-gray-100 rounded hover:bg-blue-500 hover:text-white">18:30</button>
+                                        <button type="button" class="time-slot py-2 px-3 bg-gray-100 rounded hover:bg-blue-500 hover:text-white">19:00</button>
+                                        <button type="button" class="time-slot py-2 px-3 bg-gray-100 rounded hover:bg-blue-500 hover:text-white">19:30</button>
+                                        <button type="button" class="time-slot py-2 px-3 bg-gray-100 rounded hover:bg-blue-500 hover:text-white">20:00</button>
+                                    </div>
+                                    <input type="hidden" id="selectedTime" name="selectedTime">
+                                </div>
+                                
+                                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-medium transition duration-300 transform hover:-translate-y-1">ثبت نوبت</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- About Doctor -->
+    <section id="about" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/3 flex justify-center mb-8 md:mb-0 perspective-wrapper">
+                    <div class="card-3d">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/d6434336-a985-4f89-a3b2-5e4c4f096a35.png" alt="تصویر رسمی دکتر محمد حسنی با لباس سفید پزشکی و گوشی پزشکی به گردن، نگاه حرفه‌ای و مطمئن" class="rounded-lg shadow-lg w-full max-w-xs">
+                    </div>
+                </div>
+                
+                <div class="md:w-2/3 md:pr-8">
+                    <h2 class="text-3xl font-bold mb-4">دکتر محمد حسنی</h2>
+                    <h3 class="text-xl text-blue-600 mb-6">پزشک عمومی و متخصص خانواده</h3>
+                    
+                    <div class="prose prose-lg text-gray-600">
+                        <p>دکتر محمد حسنی با بیش از 15 سال سابقه طبابت در حوزه پزشکی عمومی، یکی از باتجربه‌ترین پزشکان در تهران هستند. ایشان فارغ‌التحصیل ممتاز دانشگاه علوم پزشکی تهران در سال 1385 می‌باشند و دوره‌های تخصصی متعددی در زمینه‌های مختلف پزشکی خانواده گذرانده‌اند.</p>
+                        
+                        <p class="mt-4">دکتر حسنی عضو سازمان نظام پزشکی ایران و انجمن پزشکان عمومی ایران بوده و همواره در کنفرانس‌ها و سمینارهای پزشکی معتبر داخلی و بین‌المللی شرکت فعال داشته‌اند. تخصص اصلی ایشان در زمینه بیماری‌های شایع داخلی، مراقبت‌های اولیه سلامت و پیشگیری از بیماری‌ها می‌باشد.</p>
+                        
+                        <p class="mt-4">رویکرد دکتر معتمد بر پایه تشخیص دقیق، درمان مناسب و حفظ رابطه بلندمدت با بیماران استوار است. ایشان به تمام بیماران خود با صبر و حوصله گوش می‌دهند و بهترین راهکارهای درمانی را ارائه می‌دهند.</p>
+                    </div>
+                    
+                    <div class="mt-6">
+                        <h4 class="font-bold mb-2">مدارک و گواهینامه‌ها:</h4>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>دکترای پزشکی عمومی از دانشگاه علوم پزشکی تهران</li>
+                            <li>گواهینامه تخصصی پزشک خانواده از دانشگاه علوم پزشکی ایران</li>
+                            <li>گواهینامه ECG و تفسیر نوار قلب از مرکز قلب تهران</li>
+                            <li>گواهینامه احیای قلبی-ریوی (CPR) پیشرفته</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Clinic Gallery -->
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">گالری مطب پزشکی</h2>
+                <p class="max-w-2xl mx-auto text-gray-600">محیطی تمیز، آرام و مجهز برای مراجعه بیماران</p>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="perspective-wrapper">
+                    <div class="card-3d overflow-hidden rounded-xl shadow-md hover:shadow-lg transition duration-300 h-full">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/5210dd93-aa31-4486-8ff9-e656a95b64ee.png" alt="نمای داخلی مطب با کانتر پذیرش مدرن، صندلی‌های انتظار چرمی و دیوارهای آبی رنگ" class="w-full h-64 object-cover">
+                        <div class="p-4">
+                            <h3 class="font-bold text-lg">بخش پذیرش</h3>
+                            <p class="text-gray-600 mt-1">محیطی دوستانه و حرفه‌ای برای استقبال از بیماران</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="perspective-wrapper">
+                    <div class="card-3d overflow-hidden rounded-xl shadow-md hover:shadow-lg transition duration-300 h-full">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/4d4664e6-e988-4860-a5bc-1ff879d384b7.png" alt="اتاق معاینه با تخت معاینده برقی، چراغ معاینه و تجهیزات پزشکی پیشرفته روی دیوارها" class="w-full h-64 object-cover">
+                        <div class="p-4">
+                            <h3 class="font-bold text-lg">اتاق معاینه</h3>
+                            <p class="text-gray-600 mt-1">مجهز به جدیدترین تجهیزات پزشکی برای معاینه دقیق</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="perspective-wrapper">
+                    <div class="card-3d overflow-hidden rounded-xl shadow-md hover:shadow-lg transition duration-300 h-full">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/f70e8d6c-0850-4808-913d-6fec0dbd7dad.png" alt="بخش استراحت بیماران با کانتر آبخوری، صندلی‌های راحت و گیاهان تزیینی" class="w-full h-64 object-cover">
+                        <div class="p-4">
+                            <h3 class="font-bold text-lg">منتظرین</h3>
+                            <p class="text-gray-600 mt-1">محیطی آرام برای انتظار قبل از ویزیت پزشک</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Testimonials -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">نظرات بیماران</h2>
+                <p class="max-w-2xl mx-auto text-gray-600">تجربیات واقعی بیماران از خدمات مطب</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Testimonial 1 -->
+                <div class="perspective-wrapper">
+                    <div class="card-3d bg-gray-50 rounded-xl p-6 shadow-md hover:shadow-lg transition duration-300 h-full">
+                        <div class="flex items-center mb-4">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/19483ad7-3b11-409b-838a-6cd1a41f5a02.png" alt="تصویر مرضیه محمدی، بیمار مطب" class="w-12 h-12 rounded-full mr-4 object-cover">
+                            <div>
+                                <h4 class="font-bold">مرضیه محمدی</h4>
+                                <div class="flex text-yellow-400">
+                                    <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-gray-600">"دکتر حسنی با دقت و حوصله بسیار معاینه کردند و بهترین راه درمان را توصیه نمودند. ممنون از خدمات حرفه‌ای شما."</p>
+                    </div>
+                </div>
+                
+                <!-- Testimonial 2 -->
+                <div class="perspective-wrapper">
+                    <div class="card-3d bg-gray-50 rounded-xl p-6 shadow-md hover:shadow-lg transition duration-300 h-full">
+                        <div class="flex items-center mb-4">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/f3a81b2b-7a88-4b10-822c-68797a7cc837.png" alt="تصویر احمد رضایی، بیمار مطب" class="w-12 h-12 rounded-full mr-4 object-cover">
+                            <div>
+                                <h4 class="font-bold">احمد رضایی</h4>
+                                <div class="flex text-yellow-400">
+                                    <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-gray-600">"بهترین پزشک عمومی که تا به حال دیده‌ام. تشخیص دقیق و نسخه‌ای که دادند واقعاً مؤثر بود. محیط مطب هم بسیار تمیز و حرفه‌ایی بود."</p>
+                    </div>
+                </div>
+                
+                <!-- Testimonial 3 -->
+                <div class="perspective-wrapper">
+                    <div class="card-3d bg-gray-50 rounded-xl p-6 shadow-md hover:shadow-lg transition duration-300 h-full">
+                        <div class="flex items-center mb-4">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/f791791b-1ae8-4ae7-bc3c-6931f64d814f.png" alt="تصویر فاطمه اکبری، بیمار مطب" class="w-12 h-12 rounded-full mr-4 object-cover">
+                            <div>
+                                <h4 class="font-bold">فاطمه اکبری</h4>
+                                <div class="flex text-yellow-400">
+                                    <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-gray-600">"سیستم رزرو آنلاین خیلی راحت بود، دقیقاً سر وقت ویزیت شدم. دکتر حسنی خیلی با حوصله مشکل دخترم را بررسی کردند. قدردان زحماتشان هستم."</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Contact Us -->
+    <section id="contact" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold mb-4">تماس با ما</h2>
+                <p class="max-w-2xl mx-auto text-gray-600">برای دریافت راهنمایی یا پرسش درباره خدمات مطب با ما در تماس باشید</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <div class="bg-white rounded-xl shadow-xl overflow-hidden perspective-wrapper">
+                    <div class="card-3d">
+                        <div class="p-8">
+                            <h3 class="text-xl font-bold mb-6">ارسال پیام</h3>
+                            <form id="contactForm">
+                                <div class="mb-4">
+                                    <label for="contactName" class="block text-gray-700 mb-2">نام شما</label>
+                                    <input type="text" id="contactName" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label for="contactEmail" class="block text-gray-700 mb-2">آدرس ایمیل</label>
+                                    <input type="email" id="contactEmail" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label for="contactPhone" class="block text-gray-700 mb-2">شماره تماس</label>
+                                    <input type="tel" id="contactPhone" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                
+                                <div class="mb-6">
+                                    <label for="contactMessage" class="block text-gray-700 mb-2">پیام شما</label>
+                                    <textarea id="contactMessage" rows="4" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required></textarea>
+                                </div>
+                                
+                                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-medium transition duration-300 transform hover:-translate-y-1">ارسال پیام</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="bg-white rounded-xl shadow-xl overflow-hidden mb-8 perspective-wrapper">
+                        <div class="card-3d">
+                            <div class="p-8">
+                                <h3 class="text-xl font-bold mb-6">اطلاعات تماس</h3>
+                                <div class="space-y-4">
+                                    <div class="flex items-start">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-500 mt-1 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        </svg>
+                                        <div>
+                                            <h4 class="font-bold">آدرس مطب:</h4>
+                                            <p class="text-gray-600">تهران، خیابان شریعتی، بالاتر از میدان قدس، پلاک 123، طبقه دوم</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-start">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-500 mt-1 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                                        </svg>
+                                        <div>
+                                            <h4 class="font-bold">تلفن مطب:</h4>
+                                            <p class="text-gray-600">021-12345678</p>
+                                            <p class="text-gray-600">0912-3456789 (واتساپ)</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-start">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-500 mt-1 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                        </svg>
+                                        <div>
+                                            <h4 class="font-bold">ایمیل:</h4>
+                                            <p class="text-gray-600">info@drhassani-clinic.ir</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-xl overflow-hidden h-full perspective-wrapper">
+                        <div class="card-3d">
+                            <div class="p-8">
+                                <h3 class="text-xl font-bold mb-6">ساعات پذیرش</h3>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between">
+                                        <span class="font-medium">شنبه - چهارشنبه:</span>
+                                        <span class="text-gray-600">16:00 - 20:00</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="font-medium">پنجشنبه:</span>
+                                        <span class="text-gray-600">10:00 - 14:00</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="font-medium">جمعه:</span>
+                                        <span class="text-gray-600">تعطیل</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-8">
+                                    <h4 class="font-bold mb-3">دسترسی آسان:</h4>
+                                    <ul class="list-disc list-inside space-y-2 text-gray-600">
+                                        <li>5 دقیقه پیاده‌روی از ایستگاه مترو شریعتی</li>
+                                        <li>3 دقیقه پیاده‌روی از ایستگاه BRT میدان قدس</li>
+                                        <li>پارکینگ اختصاصی برای مراجعین</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Map -->
+    <div class="container mx-auto px-4 pb-20">
+        <div class="bg-white rounded-xl shadow-xl perspective-wrapper">
+            <div class="card-3d">
+                <div class="p-4">
+                    <h3 class="text-xl font-bold mb-4">موقعیت مکانی مطب</h3>
+                    <div class="rounded-lg overflow-hidden h-96 relative">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/4d49257e-9cfa-4311-a903-dfa124e97d79.png" alt="نقشه موقعیت مکانی مطب پزشکی در منطقه شریعتی تهران با نشانگر مکان دقیق مطب" class="w-full h-full object-cover">
+                        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                            <div class="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center animate-ping opacity-75"></div>
+                            <div class="w-6 h-6 bg-red-600 rounded-full absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold text-lg">د</div>
+                        <h3 class="text-xl font-bold mr-2">مطب دکتر حسنی</h3>
+                    </div>
+                    <p class="text-gray-400">ارائه خدمات پزشکی عمومی و تخصصی با بالاترین کیفیت و جدیدترین تجهیزات پزشکی</p>
+                    
+                    <div class="flex space-x-4 space-x-reverse mt-6">
+                        <a href="#" class="text-gray-400 hover:text-white transition duration-300">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition duration-300">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition duration-300">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-4">لینک‌های سریع</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">خانه</a></li>
+                        <li><a href="#services" class="text-gray-400 hover:text-white transition duration-300">خدمات</a></li>
+                        <li><a href="#appointment" class="text-gray-400 hover:text-white transition duration-300">رزرو نوبت</a></li>
+                        <li><a href="#about" class="text-gray-400 hover:text-white transition duration-300">درباره دکتر</a></li>
+                        <li><a href="#contact" class="text-gray-400 hover:text-white transition duration-300">تماس با ما</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-4">خدمات ما</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">معاینه عمومی</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">آزمایشات تشخیصی</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">واکسیناسیون</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">مشاوره پزشکی</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">پزشک خانواده</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-4">اطلاعات تماس</h3>
+                    <ul class="space-y-2 text-gray-400">
+                        <li class="flex items-start">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2 mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <span>تهران، خیابان شریعتی، پلاک 123</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2 mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                            </svg>
+                            <span>021-12345678</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2 mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                            <span>info@drhassani-clinic.ir</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-10 pt-6 text-center text-gray-400">
+                <p>کلیه حقوق این سایت برای مطب دکتر محمد حسنی محفوظ است © ۱۴۰۲</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Floating WhatsApp Button -->
+    <a href="#" class="fixed bottom-6 left-6 bg-green-500 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:bg-green-600 transition duration-300 z-50">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.297-.497.099-.198.05-.372-.025-.52-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+        </svg>
+    </a>
+    
+    <!-- Back to Top Button -->
+    <button id="backToTop" class="fixed bottom-6 right-6 bg-blue-600 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:bg-blue-700 transition duration-300 z-50 hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+        </svg>
+    </button>
+    
+    <!-- JavaScript -->
+    <script>
+        // Date Picker
+        flatpickr("#date", {
+            minDate: "today",
+            maxDate: new Date().fp_incr(30), // 30 days from now
+            disable: [
+                function(date) {
+                    // Disable Fridays
+                    return (date.getDay() === 5);
+                }
+            ],
+            locale: {
+                firstDayOfWeek: 6 // Start week on Saturday
+            }
+        });
+        
+        // Time Slot Selection
+        document.querySelectorAll('.time-slot').forEach(slot => {
+            slot.addEventListener('click', function() {
+                document.querySelectorAll('.time-slot').forEach(s => {
+                    s.classList.remove('bg-blue-500', 'text-white');
+                    s.classList.add('bg-gray-100');
+                });
+                this.classList.remove('bg-gray-100');
+                this.classList.add('bg-blue-500', 'text-white');
+                document.getElementById('selectedTime').value = this.textContent;
+            });
+        });
+        
+        // Booking Form Submission
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if(!document.getElementById('selectedTime').value) {
+                alert('لطفاً ساعت مراجعه را انتخاب کنید');
+                return;
+            }
+            
+            // Here you would typically send the form data to the server
+            alert(`نوبت شما برای روز ${document.getElementById('date').value} ساعت ${document.getElementById('selectedTime').value} ثبت شد.\n\nبا تشکر از شما، همکاران ما به زودی با شما تماس خواهند گرفت.`);
+            
+            // Reset form
+            this.reset();
+            document.querySelectorAll('.time-slot').forEach(s => {
+                s.classList.remove('bg-blue-500', 'text-white');
+                s.classList.add('bg-gray-100');
+            });
+        });
+        
+        // Contact Form Submission
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('پیام شما با موفقیت ارسال شد. در اسرع وقت با شما تماس خواهیم گرفت.');
+            this.reset();
+        });
+        
+        // Back to Top Button
+        window.addEventListener('scroll', function() {
+            if (window.pageYOffset > 300) {
+                document.getElementById('backToTop').classList.remove('hidden');
+            } else {
+                document.getElementById('backToTop').classList.add('hidden');
+            }
+        });
+        
+        document.getElementById('backToTop').addEventListener('click', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        // Mobile Menu Toggle
+        document.querySelector('header button').addEventListener('click', function() {
+            const nav = document.querySelector('header nav');
+            nav.classList.toggle('hidden');
+            nav.classList.toggle('flex');
+            nav.classList.toggle('flex-col');
+            nav.classList.toggle('absolute');
+            nav.classList.toggle('top-16');
+            nav.classList.toggle('left-0');
+            nav.classList.toggle('right-0');
+            nav.classList.toggle('bg-white');
+            nav.classList.toggle('p-4');
+            nav.classList.toggle('shadow-md');
+        });
+        
+        // Scroll Animation
+        window.addEventListener('scroll', function() {
+            document.querySelectorAll('.perspective-wrapper').forEach(wrapper => {
+                const rect = wrapper.getBoundingClientRect();
+                if(rect.top < window.innerHeight && rect.bottom > 0) {
+                    wrapper.classList.add('animate-fade-up');
+                }
+            });
+        });
+        
+        // Smooth Scrolling for Anchor Links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
